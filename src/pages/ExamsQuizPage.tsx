@@ -18,9 +18,16 @@ import { QUIZ_TOPICS, UPCOMING_EXAMS } from '../data/mockData';
 import type { ExamItem, QuizTopic, RecentQuizAttempt } from '../types';
 
 type SubTab = 'quiz' | 'schedule';
-type CategoryFilter = 'All' | 'General' | 'Core CS' | 'Design';
+type CategoryFilter = 'All' | 'General' | 'Core CS' | 'AI & Data' | 'Cloud & Sec' | 'Design';
 
-const CATEGORY_FILTERS: CategoryFilter[] = ['All', 'General', 'Core CS', 'Design'];
+const CATEGORY_FILTERS: CategoryFilter[] = [
+  'All',
+  'General',
+  'Core CS',
+  'AI & Data',
+  'Cloud & Sec',
+  'Design',
+];
 
 const WEEK_DAYS = [
   { day: 'Mon', date: '15' },
@@ -40,6 +47,8 @@ const OPTION_BADGE_TINTS = [
 const CATEGORY_BADGE_CLASS: Record<string, string> = {
   General: 'bg-accent text-warning',
   'Core CS': 'bg-secondary-soft text-secondary',
+  'AI & Data': 'bg-mint-soft text-success',
+  'Cloud & Sec': 'bg-accent-soft text-warning',
   Design: 'bg-mint-soft text-success',
 };
 
