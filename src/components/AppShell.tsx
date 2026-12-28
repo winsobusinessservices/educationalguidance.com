@@ -1,15 +1,16 @@
 import {
   Bell,
-  BookOpen,
+  Calendar,
   Download,
+  FileText,
   GraduationCap,
+  LayoutGrid,
   LogIn,
-  Search,
   ShieldCheck,
-  UserCircle2,
+  User,
 } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { COLLEGE_INFO } from '../data/mockData';
 import type { PageId } from '../types';
 import { BrandLogo } from './BrandLogo';
@@ -18,9 +19,8 @@ interface NavItem {
   id: PageId;
   path: string;
   label: string;
-  shortLabel: string;
   description: string;
-  icon: typeof GraduationCap;
+  icon: typeof LayoutGrid;
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -28,33 +28,29 @@ const NAV_ITEMS: NavItem[] = [
     id: 'admissions',
     path: '/admissions',
     label: 'Admissions',
-    shortLabel: 'Apply',
     description: 'Programs & intake',
-    icon: GraduationCap,
+    icon: LayoutGrid,
   },
   {
     id: 'exams',
     path: '/exams',
     label: 'Exams & Quiz',
-    shortLabel: 'Exams',
     description: 'Schedule & practice',
-    icon: BookOpen,
+    icon: Calendar,
   },
   {
     id: 'download',
     path: '/download',
     label: 'Get APK',
-    shortLabel: 'App',
     description: 'Android download',
-    icon: Download,
+    icon: FileText,
   },
   {
     id: 'profile',
     path: '/profile',
     label: 'Profile',
-    shortLabel: 'Profile',
     description: 'Student portal',
-    icon: UserCircle2,
+    icon: User,
   },
 ];
 
@@ -74,9 +70,9 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const currentMeta =
     NAV_ITEMS.find((item) => pathname.startsWith(item.path)) ?? NAV_ITEMS[0];
+  const isAdmissions = pathname.startsWith('/admissions');
 
   const initials = studentName
     .split(' ')
@@ -89,13 +85,6 @@ export function AppShell({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [pathname]);
 
-  const handleHeaderSearch = () => {
-    navigate('/admissions');
-    window.setTimeout(() => {
-      document.getElementById('programs-section')?.scrollIntoView({ behavior: 'smooth' });
-    }, 80);
-  };
-
   return (
     <div className="flex min-h-dvh bg-bg text-ink">
       {/* Desktop Left Sidebar Rail (>= 1024px) */}
@@ -106,13 +95,13 @@ export function AppShell({
             className="pressable rounded-xl text-left"
             aria-label="Go to Educational Guidance Admissions"
           >
-            <BrandLogo subtitle="College Admissions App" />
+            <BrandLogo subtitle="2026–27 Intake Demo" />
           </Link>
         </div>
 
         <nav className="flex-1 space-y-1.5 px-4 py-2" aria-label="Primary navigation">
           <div className="px-3 pb-2 text-[11px] font-semibold tracking-wider text-ink-subtle uppercase">
-            Navigation
+            Menu
           </div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -130,17 +119,20 @@ export function AppShell({
               >
                 {({ isActive }) => (
                   <>
-                    <Icon
-                      className={`h-5 w-5 shrink-0 ${isActive ? 'text-white' : 'text-ink-subtle'}`}
-                      aria-hidden="true"
-                    />
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                        isActive ? 'bg-white text-primary' : 'bg-surface-muted text-ink-subtle'
+                      }`}
+                    >
+                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </span>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-heading text-sm font-semibold leading-tight">
                         {item.label}
                       </div>
                       <div
                         className={`truncate text-xs ${
-                          isActive ? 'text-blue-100' : 'text-ink-subtle'
+                          isActive ? 'text-zinc-300' : 'text-ink-subtle'
                         }`}
                       >
                         {item.description}
@@ -155,8 +147,8 @@ export function AppShell({
 
         {/* Desktop Sidebar Footer */}
         <div className="space-y-3 border-t border-border p-4">
-          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-accent-soft px-3 py-2.5 text-xs leading-relaxed text-amber-950">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 rounded-2xl border border-violet-200 bg-secondary-soft px-3 py-2.5 text-xs leading-relaxed text-ink">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
             <span>
               <strong className="font-semibold">Interactive demo.</strong> No data is saved to a
               server.
@@ -169,7 +161,7 @@ export function AppShell({
           >
             {isSignedIn ? (
               <>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-xs font-bold text-white">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary font-heading text-xs font-bold text-white">
                   {initials}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -179,7 +171,7 @@ export function AppShell({
               </>
             ) : (
               <>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-secondary">
                   <LogIn className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -194,46 +186,34 @@ export function AppShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Sticky Mobile Header (< 1024px) */}
-        <header className="pt-safe sticky top-0 z-30 border-b border-border/70 bg-surface/95 backdrop-blur-md lg:hidden">
+        {/* Sticky Mobile Header (< 1024px) — matches reference style (violet on Admissions) */}
+        <header
+          className={`pt-safe sticky top-0 z-30 transition-colors lg:hidden ${
+            isAdmissions
+              ? 'bg-secondary text-white'
+              : 'border-b border-border/70 bg-bg/95 text-ink backdrop-blur-md'
+          }`}
+        >
           <div className="flex h-16 items-center justify-between px-4">
-            <Link
-              to="/admissions"
-              className="pressable flex min-w-0 items-center gap-3 rounded-xl text-left"
-              aria-label="Go to Educational Guidance Admissions"
-            >
-              <img
-                src="/logo.png"
-                alt="Educational Guidance logo"
-                className="h-10 w-10 shrink-0 rounded-full object-contain shadow-xs"
-              />
-              <div className="min-w-0 leading-tight">
-                <div className="text-[11px] font-medium text-ink-subtle">
-                  {isSignedIn ? `Hi, ${studentName.split(' ')[0]}` : 'Welcome'}
-                </div>
-                <div className="truncate font-heading text-[15px] font-bold tracking-tight text-ink">
-                  Educational Guidance
-                </div>
-              </div>
-            </Link>
+            <h1 className="font-heading text-xl font-bold tracking-tight">{currentMeta.label}</h1>
 
             <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
-                onClick={handleHeaderSearch}
-                aria-label="Search programs"
-                className="pressable flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg text-ink"
+                onClick={onQuickApply}
+                aria-label="Quick apply"
+                className="pressable flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-xs"
               >
-                <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+                <GraduationCap className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
               <Link
                 to="/profile"
                 aria-label="Notifications and profile"
-                className="pressable relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg text-ink"
+                className="pressable relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-xs"
               >
                 <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
                 <span
-                  className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-danger ring-2 ring-surface"
+                  className="absolute top-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-secondary"
                   aria-hidden="true"
                 />
               </Link>
@@ -253,15 +233,15 @@ export function AppShell({
           <div className="flex items-center gap-3">
             <Link
               to="/download"
-              className="pressable hover-border flex h-10 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-ink"
+              className="pressable hover-border flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink"
             >
-              <Download className="h-4 w-4 text-primary" aria-hidden="true" />
+              <Download className="h-4 w-4 text-secondary" aria-hidden="true" />
               <span>Android APK ({COLLEGE_INFO.appVersion})</span>
             </Link>
             <button
               type="button"
               onClick={onQuickApply}
-              className="pressable hover-primary flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-xs"
+              className="pressable hover-primary flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-xs"
             >
               <GraduationCap className="h-4 w-4" aria-hidden="true" />
               <span>Apply Now</span>
@@ -270,19 +250,23 @@ export function AppShell({
         </header>
 
         {/* Scrollable Content Area */}
-        <main className="pb-nav-safe mx-auto w-full max-w-6xl flex-1 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
+        <main
+          className={`pb-nav-safe mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 lg:pt-8 ${
+            isAdmissions ? 'pt-0' : 'pt-4 sm:pt-6'
+          }`}
+        >
           <div key={pathname} className="animate-page-enter">
             {children}
           </div>
         </main>
       </div>
 
-      {/* Mobile Thumb Bottom Navigation Bar (< 1024px) */}
+      {/* Signature Floating Dark Charcoal Pill Dock (< 1024px) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/98 backdrop-blur-md lg:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(0.85rem+var(--safe-bottom))] z-40 flex justify-center px-4 lg:hidden"
       >
-        <div className="mx-auto grid h-[var(--bottom-nav-height)] max-w-lg grid-cols-4 px-2">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-[#18181b] p-2 shadow-[0_14px_32px_-8px_rgba(24,24,27,0.45)]">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -290,25 +274,22 @@ export function AppShell({
                 key={item.id}
                 to={item.path}
                 aria-label={item.label}
-                className="pressable flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl"
+                className="pressable flex items-center justify-center rounded-full"
               >
                 {({ isActive }) => (
-                  <>
+                  <span
+                    className={`flex h-12 w-12 items-center justify-center rounded-full transition-all ${
+                      isActive
+                        ? 'bg-white text-[#18181b] shadow-sm'
+                        : 'text-zinc-300'
+                    }`}
+                  >
                     <Icon
-                      className={`h-[22px] w-[22px] transition-colors ${
-                        isActive ? 'text-primary' : 'text-ink-subtle'
-                      }`}
-                      strokeWidth={isActive ? 2.3 : 1.75}
+                      className="h-5 w-5"
+                      strokeWidth={isActive ? 2.2 : 1.8}
                       aria-hidden="true"
                     />
-                    <span
-                      className={`text-[11px] leading-none font-semibold ${
-                        isActive ? 'text-primary' : 'text-ink-subtle'
-                      }`}
-                    >
-                      {item.shortLabel}
-                    </span>
-                  </>
+                  </span>
                 )}
               </NavLink>
             );

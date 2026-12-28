@@ -91,13 +91,13 @@ export function ProfilePage({
             <h2 className="font-heading text-2xl font-bold leading-tight sm:text-3xl">
               Your Campus Identity, All in One Place
             </h2>
-            <p className="text-sm leading-relaxed text-blue-100">
+            <p className="text-sm leading-relaxed text-zinc-300">
               Sign in to preview the digital student ID card, track submitted admission inquiries,
               check attendance, and review recent quiz scores.
             </p>
           </div>
 
-          <div className="mt-8 space-y-2.5 border-t border-white/15 pt-5 text-xs text-blue-100">
+          <div className="mt-8 space-y-2.5 border-t border-white/15 pt-5 text-xs text-zinc-300">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
               <span>Demo credentials are pre-filled for instant preview.</span>
@@ -353,36 +353,36 @@ export function ProfilePage({
             <div className="mt-6 space-y-4">
               <div>
                 <div className="font-heading text-xl font-bold">{student.name}</div>
-                <div className="text-xs text-blue-100">{student.program}</div>
+                <div className="text-xs text-zinc-300">{student.program}</div>
               </div>
-              <div className="grid grid-cols-2 gap-3 rounded-2xl bg-white/12 p-3.5 text-xs">
+              <div className="grid grid-cols-2 gap-3 rounded-2xl bg-white/10 p-3.5 text-xs">
                 <div>
-                  <div className="text-blue-100/80">Roll Number</div>
+                  <div className="text-zinc-400">Roll Number</div>
                   <div className="mt-0.5 font-heading font-bold">{student.rollNo}</div>
                 </div>
                 <div>
-                  <div className="text-blue-100/80">Valid Thru</div>
+                  <div className="text-zinc-400">Valid Thru</div>
                   <div className="mt-0.5 font-heading font-bold">{student.validTill}</div>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="mt-6 space-y-3 rounded-2xl bg-white/12 p-4 text-xs text-blue-50">
+            <div className="mt-6 space-y-3 rounded-2xl bg-white/10 p-4 text-xs text-zinc-200">
               <div className="flex justify-between">
-                <span className="text-blue-100/80">Section</span>
+                <span className="text-zinc-400">Section</span>
                 <span className="font-semibold text-white">{student.section}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-blue-100/80">Blood Group</span>
+                <span className="text-zinc-400">Blood Group</span>
                 <span className="font-semibold text-white">{student.bloodGroup}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-blue-100/80">Credits Completed</span>
+                <span className="text-zinc-400">Credits Completed</span>
                 <span className="font-semibold text-white">
                   {student.creditsCompleted} / {student.totalCredits}
                 </span>
               </div>
-              <div className="border-t border-white/15 pt-2.5 text-[11px] text-blue-100/80">
+              <div className="border-t border-white/15 pt-2.5 text-[11px] text-zinc-400">
                 Property of Educational Guidance. Demo preview card only.
               </div>
             </div>

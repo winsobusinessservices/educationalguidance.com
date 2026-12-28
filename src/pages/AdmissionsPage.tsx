@@ -1,52 +1,34 @@
 import {
-  ArrowRight,
+  ArrowUpDown,
   Award,
   BookOpen,
-  Briefcase,
+  Calendar,
   CheckCircle2,
-  ChevronRight,
   GraduationCap,
-  Palette,
-  Rocket,
+  MoreVertical,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
 import {
   ADMISSION_FAQS,
   ADMISSION_STEPS,
+  CAMPUS_STATS,
+  COLLEGE_INFO,
   PROGRAMS,
 } from '../data/mockData';
 import type { ApplicationRecord, Program, ProgramLevel } from '../types';
 
-const HERO_SLIDES = [
-  {
-    id: 'slide-1',
-    badge: '2026–27 Open',
-    meta: 'Admissions · Apply in 3 mins',
-    title: 'Start Your Degree at Educational Guidance',
-    cta: 'Quick Apply',
-  },
-  {
-    id: 'slide-2',
-    badge: 'Scholarships',
-    meta: 'Merit Pool · ₹2.5 Cr Available',
-    title: 'Up to 50% Tuition Waivers for Top Scorers',
-    cta: 'Check Eligibility',
-  },
-  {
-    id: 'slide-3',
-    badge: 'Practice Quiz',
-    meta: 'Aptitude Test · 5 Min Warmup',
-    title: 'Prepare Online with Interactive Mock Quizzes',
-    cta: 'Take Quiz',
-  },
-];
+const FILTER_LEVELS: ProgramLevel[] = ['All', 'Undergraduate', 'Postgraduate', 'Diploma'];
 
-const SCHOOL_TABS = ['All', 'Computing', 'Management', 'Design'] as const;
-type SchoolTab = (typeof SCHOOL_TABS)[number];
+const FAQ_TINTS = [
+  'bg-mint-soft text-success',
+  'bg-secondary-soft text-secondary',
+  'bg-accent-soft text-warning',
+  'bg-surface-muted text-ink-muted',
+];
 
 interface AdmissionsPageProps {
   onApplicationSubmit: (record: ApplicationRecord) => void;
@@ -61,10 +43,10 @@ export function AdmissionsPage({
   activeProgram,
   onSelectProgram,
 }: AdmissionsPageProps) {
-  const [heroSlide, setHeroSlide] = useState(0);
   const [selectedLevel, setSelectedLevel] = useState<ProgramLevel>('All');
-  const [selectedSchool, setSelectedSchool] = useState<SchoolTab>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const [sortBySeats, setSortBySeats] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
   // Inquiry form state
@@ -77,19 +59,21 @@ export function AdmissionsPage({
 
   const filteredPrograms = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PROGRAMS.filter((prog) => {
+    const list = PROGRAMS.filter((prog) => {
       const matchesLevel = selectedLevel === 'All' || prog.level === selectedLevel;
-      const matchesSchool =
-        selectedSchool === 'All' ||
-        prog.department.toLowerCase().includes(selectedSchool.toLowerCase());
       const matchesQuery =
         !q ||
         prog.title.toLowerCase().includes(q) ||
         prog.department.toLowerCase().includes(q) ||
         prog.code.toLowerCase().includes(q);
-      return matchesLevel && matchesSchool && matchesQuery;
+      return matchesLevel && matchesQuery;
     });
-  }, [selectedLevel, selectedSchool, searchQuery]);
+
+    if (sortBySeats) {
+      return [...list].sort((a, b) => a.seatsLeft - b.seatsLeft);
+    }
+    return list;
+  }, [selectedLevel, searchQuery, sortBySeats]);
 
   const openInquiry = (program: Program) => {
     onSelectProgram(program);
@@ -155,462 +139,393 @@ export function AdmissionsPage({
     setFormScore('');
   };
 
-  const activeSlide = HERO_SLIDES[heroSlide];
-
-  const getProgramIcon = (dept: string) => {
-    if (dept.includes('Computing')) return Briefcase;
-    if (dept.includes('Design')) return Palette;
-    if (dept.includes('Management')) return Award;
-    return BookOpen;
+  const getSeatBadgeClass = (seats: number) => {
+    if (seats <= 10) return 'bg-secondary-soft text-secondary';
+    if (seats <= 16) return 'bg-accent text-warning';
+    return 'bg-secondary-soft text-secondary';
   };
 
   return (
-    <div className="space-y-6 lg:space-y-7">
-      {/* Top Hero Row: Carousel Banner + Admissions Stats Card side-by-side on Desktop */}
-      <section className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-        {/* Hero Carousel Banner */}
-        <div className="flex flex-col">
-          <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="font-heading text-lg font-bold tracking-tight text-ink">Admissions</h2>
-            <a
-              href="#programs-section"
-              className="text-xs font-semibold text-primary hover:underline"
-            >
-              View all
-            </a>
-          </div>
-
-          <div
-            onClick={() => openInquiry(PROGRAMS[0])}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') openInquiry(PROGRAMS[0]);
-            }}
-            className="pressable relative flex min-h-[210px] flex-1 flex-col justify-between overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#5270a3] via-[#3f5c8f] to-[#324a74] p-5 text-white shadow-sm sm:min-h-[235px] sm:p-7"
-          >
-            {/* Subtle decorative geometric circles matching the reference style */}
-            <div
-              className="pointer-events-none absolute -top-10 -right-8 h-48 w-48 rounded-full bg-white/10"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute right-20 -bottom-16 h-44 w-44 rounded-full bg-white/8"
-              aria-hidden="true"
-            />
-            <div
-              className="pointer-events-none absolute top-12 left-1/3 h-28 w-28 rounded-full bg-white/5"
-              aria-hidden="true"
-            />
-
-            <div className="relative flex items-center justify-between gap-2">
-              <span className="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-                {activeSlide.badge}
-              </span>
-              <span className="hidden rounded-full bg-accent px-3 py-1 text-[11px] font-bold text-primary-deep sm:inline-flex">
-                94% Placed
-              </span>
-            </div>
-
-            <div className="relative mt-8 space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-blue-100">
-                <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
-                <span>{activeSlide.meta}</span>
-              </div>
-              <h3 className="max-w-md font-heading text-2xl font-bold leading-tight tracking-tight text-white sm:text-[26px]">
-                {activeSlide.title}
-              </h3>
-            </div>
-          </div>
-
-          {/* Carousel Dots */}
-          <div className="mt-3 flex items-center justify-center gap-1.5">
-            {HERO_SLIDES.map((slide, idx) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`Show slide ${idx + 1}: ${slide.badge}`}
-                onClick={() => setHeroSlide(idx)}
-                className={`h-1.5 rounded-full transition-all ${
-                  heroSlide === idx ? 'w-5 bg-primary' : 'w-1.5 bg-border-strong'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Admissions Stats + Quick Category Switcher Card (Left Phone Style) */}
-        <div className="flex flex-col">
-          <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="font-heading text-lg font-bold tracking-tight text-ink">
-              Academic Tracks
-            </h2>
-            <span className="text-xs font-medium text-ink-subtle">2026–27</span>
-          </div>
-
-          <div className="flex flex-1 flex-col justify-between overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#4b689c] to-[#36507d] p-5 text-white shadow-sm">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
-                  <GraduationCap className="h-5 w-5 text-white" aria-hidden="true" />
-                </div>
-                <div>
-                  <div className="text-xs text-blue-100">Admissions Stats</div>
-                  <div className="font-heading text-lg font-bold leading-tight">24+ Programs</div>
-                </div>
-              </div>
-              <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-primary-deep shadow-xs">
-                94% Placed
-              </span>
-            </div>
-
-            {/* 4 Quick Filter Tiles */}
-            <div className="mt-5 grid grid-cols-4 gap-2">
-              {(
-                [
-                  { label: 'Undergrad', level: 'Undergraduate', icon: GraduationCap },
-                  { label: 'Postgrad', level: 'Postgraduate', icon: Award },
-                  { label: 'Diploma', level: 'Diploma', icon: BookOpen },
-                  { label: 'Quick Apply', level: null, icon: Rocket },
-                ] as const
-              ).map((tile) => {
-                const Icon = tile.icon;
-                const active = tile.level !== null && selectedLevel === tile.level;
-                return (
-                  <button
-                    key={tile.label}
-                    type="button"
-                    onClick={() => {
-                      if (tile.level === null) {
-                        openInquiry(PROGRAMS[0]);
-                      } else {
-                        setSelectedLevel(active ? 'All' : tile.level);
-                        document
-                          .getElementById('programs-section')
-                          ?.scrollIntoView({ behavior: 'smooth' });
-                      }
-                    }}
-                    className={`pressable flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl px-1.5 py-2 text-[11px] font-semibold transition-all ${
-                      active
-                        ? 'bg-white text-primary shadow-sm'
-                        : 'bg-white/12 text-white hover:bg-white/20'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate leading-none">{tile.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Scholarships & Aid Horizontal Cards */}
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h3 className="font-heading text-base font-bold text-ink sm:text-lg">
-            Scholarships &amp; Aid
-          </h3>
-          <Link to="/exams" className="text-xs font-semibold text-primary hover:underline">
-            Aptitude Quiz →
-          </Link>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {/* Dark Navy Scholarship Card */}
-          <div className="relative flex items-center gap-4 overflow-hidden rounded-2xl bg-primary-deep p-5 text-white shadow-xs">
-            <div className="font-heading text-2xl font-extrabold tracking-tight text-mint sm:text-3xl">
-              Save
-            </div>
-            <div className="min-w-0 flex-1 border-l border-white/15 pl-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-heading text-xl font-bold leading-tight text-white">
-                  Up to 50%
-                </span>
-                <span className="text-[11px] font-medium text-slate-300">
-                  ₹2.5 Cr Merit Pool
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-300">
-                Tuition waivers · 94% Placement Rate
-              </p>
-            </div>
-          </div>
-
-          {/* 2nd Highlight Card: Aptitude Quiz */}
-          <Link
-            to="/exams"
-            className="pressable hover-lift flex items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs transition-all"
-          >
-            <div className="flex min-w-0 items-center gap-3.5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-amber-700">
-                <Award className="h-6 w-6" aria-hidden="true" />
+    <div className="space-y-6 lg:space-y-8">
+      {/* Curved Violet Top Header + Identity Card (Screen 3 Style) */}
+      <section className="-mx-4 bg-gradient-to-b from-secondary from-55% to-transparent px-4 pt-2 pb-1 sm:mx-0 sm:overflow-hidden sm:rounded-[2rem] sm:from-secondary sm:via-secondary/90 sm:to-bg sm:p-0">
+        <div className="sm:bg-secondary sm:px-8 sm:pt-7 sm:pb-16" aria-hidden="true" />
+        <div className="relative rounded-[1.75rem] border border-border bg-surface p-5 shadow-sm sm:mx-8 sm:-mt-10 sm:mb-4 sm:p-6">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-border bg-white p-1 shadow-xs sm:h-[72px] sm:w-[72px]">
+                <img
+                  src="/logo.png"
+                  alt="Educational Guidance logo"
+                  className="h-full w-full rounded-full object-contain"
+                />
               </div>
               <div className="min-w-0">
-                <div className="truncate font-heading text-sm font-bold text-ink sm:text-base">
-                  Scholarship Aptitude Quiz
-                </div>
-                <p className="truncate text-xs text-ink-subtle">
-                  5-min demo warmup · Instant score ring
+                <h2 className="truncate font-heading text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                  {COLLEGE_INFO.name}
+                </h2>
+                <p className="mt-0.5 text-xs font-medium text-ink-subtle sm:text-sm">
+                  2026–27 Intake · {COLLEGE_INFO.tagline}
                 </p>
               </div>
             </div>
-            <ChevronRight className="h-5 w-5 shrink-0 text-ink-subtle" aria-hidden="true" />
-          </Link>
+
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:shrink-0">
+              <button
+                type="button"
+                onClick={() => openInquiry(PROGRAMS[0])}
+                className="pressable hover-primary min-h-11 rounded-full bg-surface-muted px-6 font-heading text-sm font-semibold text-ink transition-colors sm:bg-primary sm:text-white"
+              >
+                Quick Apply
+              </button>
+              <a
+                href="#programs-section"
+                className="pressable hover-surface flex min-h-11 items-center justify-center rounded-full bg-surface-muted px-6 font-heading text-sm font-semibold text-ink"
+              >
+                Browse Tracks
+              </a>
+            </div>
+          </div>
+
+          {/* About Snippet */}
+          <div className="mt-5 border-t border-border/70 pt-4">
+            <h3 className="font-heading text-sm font-bold text-ink">About</h3>
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+              Explore industry-aligned undergraduate, postgraduate, and diploma programs. Apply in
+              under 3 minutes — no paperwork required for this demo.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Programs Explorer (Clean Search + Underline School Tabs + Visual Card Grid) */}
-      <section id="programs-section" className="scroll-mt-24 space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="font-heading text-xl font-bold tracking-tight text-ink">Programs</h3>
-            <p className="text-xs font-medium text-ink-subtle">
-              Showing {filteredPrograms.length} of {PROGRAMS.length} tracks
-              {selectedLevel !== 'All' ? ` · ${selectedLevel}` : ''}
-            </p>
-          </div>
-
-          <div className="relative w-full sm:w-72">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-subtle"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search program or code..."
-              aria-label="Search programs"
-              enterKeyHint="search"
-              className="h-11 w-full rounded-2xl border border-border bg-surface pr-9 pl-10 text-ink placeholder:text-ink-subtle focus:border-primary"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="pressable absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-subtle"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Underline School Tabs */}
-        <div
-          className="no-scrollbar flex items-center gap-6 overflow-x-auto border-b border-border"
-          role="tablist"
-          aria-label="Filter by school"
-        >
-          {SCHOOL_TABS.map((tab) => {
-            const active = selectedSchool === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSelectedSchool(tab)}
-                className={`pressable relative shrink-0 pb-3 text-sm font-semibold transition-colors ${
-                  active ? 'text-primary' : 'text-ink-subtle'
+      {/* 4-Column Stat Pills (Screen 2 Style — 2nd card highlighted in Violet) */}
+      <section className="grid grid-cols-4 gap-2.5 sm:gap-4">
+        {CAMPUS_STATS.map((stat, idx) => {
+          const isHighlight = idx === 1;
+          return (
+            <div
+              key={stat.label}
+              className={`min-w-0 rounded-2xl px-2 py-3.5 text-center shadow-xs sm:px-4 sm:py-4 ${
+                isHighlight
+                  ? 'bg-secondary text-white'
+                  : 'border border-border bg-surface text-ink'
+              }`}
+            >
+              <div
+                className={`truncate text-[10px] font-medium sm:text-xs ${
+                  isHighlight ? 'text-violet-100' : 'text-ink-subtle'
                 }`}
               >
-                {tab}
-                {active && (
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary" />
-                )}
-              </button>
-            );
-          })}
-          {selectedLevel !== 'All' && (
-            <button
-              type="button"
-              onClick={() => setSelectedLevel('All')}
-              className="pressable mb-2.5 ml-auto flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary"
-            >
-              <span>{selectedLevel}</span>
-              <X className="h-3 w-3" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {/* 2-Column Mobile / 3-Column Desktop Program Cards */}
-        {filteredPrograms.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border-strong bg-surface p-10 text-center">
-            <GraduationCap className="mx-auto h-10 w-10 text-ink-subtle" aria-hidden="true" />
-            <h4 className="mt-3 font-heading text-base font-semibold text-ink">
-              No matching programs found
-            </h4>
-            <p className="mt-1 text-sm text-ink-muted">
-              Try clearing your search or switching tabs.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedLevel('All');
-                setSelectedSchool('All');
-                setSearchQuery('');
-              }}
-              className="pressable mt-4 min-h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-white"
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-3">
-            {filteredPrograms.map((program) => {
-              const Icon = getProgramIcon(program.department);
-              const shortFee = program.annualFee.replace(' / yr', '/yr');
-              return (
-                <article
-                  key={program.id}
-                  onClick={() => openInquiry(program)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') openInquiry(program);
-                  }}
-                  className="pressable hover-lift flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-3.5 shadow-xs transition-all sm:p-5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary sm:h-11 sm:w-11">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <span className="truncate rounded-md bg-surface-muted px-2 py-0.5 text-[10px] font-bold tracking-wide text-ink-muted uppercase sm:text-[11px]">
-                      {program.code}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex-1">
-                    <h4 className="line-clamp-2 font-heading text-sm font-bold leading-snug text-ink sm:text-base">
-                      {program.title}
-                    </h4>
-                    <p className="mt-1 truncate text-[11px] font-medium text-ink-subtle sm:text-xs">
-                      {program.duration.split('·')[0].trim()} · {shortFee}
-                    </p>
-                  </div>
-
-                  <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-border/70 pt-3">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary sm:px-2.5 sm:text-[11px]">
-                      <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{program.seatsLeft} seats left</span>
-                    </span>
-                    <ChevronRight
-                      className="hidden h-4 w-4 shrink-0 text-ink-subtle sm:block"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                {stat.label === 'Programs'
+                  ? 'Tracks'
+                  : stat.label === 'Scholarships'
+                    ? 'Aid Pool'
+                    : stat.label === 'Placement'
+                      ? 'Placed'
+                      : stat.label}
+              </div>
+              <div className="mt-1 truncate font-heading text-base font-bold tracking-tight sm:text-xl">
+                {stat.value}
+              </div>
+            </div>
+          );
+        })}
       </section>
 
-      {/* Bottom Split: 4 Simple Steps Feature Card + Quick Answers List */}
-      <section className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-        {/* 4 Simple Steps Slate Card (Right Phone Style) */}
-        <div className="min-w-0 rounded-[1.5rem] bg-gradient-to-br from-[#4b689c] to-[#36507d] p-5 text-white shadow-sm sm:p-6">
+      {/* Programs Explorer + Admission Steps side-by-side on Desktop */}
+      <div className="grid gap-7 xl:grid-cols-[1.25fr_0.95fr] xl:items-start">
+        {/* Programs Column (Screen 1 Style) */}
+        <section id="programs-section" className="min-w-0 scroll-mt-24 space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent font-heading text-lg font-extrabold text-primary-deep shadow-xs">
-                4
-              </div>
-              <div>
-                <h3 className="font-heading text-lg font-bold leading-tight">Simple Steps</h3>
-                <p className="text-xs text-blue-100">Online inquiry to campus</p>
-              </div>
-            </div>
+            <h3 className="font-heading text-xl font-bold tracking-tight text-ink">Programs</h3>
             <button
               type="button"
-              onClick={() => openInquiry(PROGRAMS[0])}
-              aria-label="Start Step 1 Online Inquiry"
-              className="pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm"
+              onClick={() => setShowSearch((v) => !v)}
+              aria-label="Toggle program search"
+              className={`pressable flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+                showSearch || searchQuery
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-border bg-surface text-ink'
+              }`}
             >
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <Search className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="mt-5 space-y-2.5">
-            {/* Step 1 full width */}
-            <div className="rounded-2xl bg-white/14 p-3.5 backdrop-blur-xs">
-              <div className="text-[11px] font-medium text-blue-100">
-                Step 1 · {ADMISSION_STEPS[0].duration}
-              </div>
-              <div className="mt-0.5 font-heading text-sm font-bold text-white">
-                {ADMISSION_STEPS[0].title}
-              </div>
-            </div>
-
-            {/* Steps 2 & 3 side-by-side */}
-            <div className="grid grid-cols-2 gap-2.5">
-              {ADMISSION_STEPS.slice(1, 3).map((step) => (
-                <div key={step.step} className="rounded-2xl bg-white/14 p-3.5 backdrop-blur-xs">
-                  <div className="text-[11px] font-medium text-blue-100">
-                    Step {step.step} · {step.duration}
-                  </div>
-                  <div className="mt-0.5 font-heading text-sm font-bold leading-snug text-white">
-                    {step.title}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Step 4 full width */}
-            <div className="rounded-2xl bg-white/10 p-3.5">
-              <div className="text-[11px] font-medium text-blue-100">
-                Step 4 · {ADMISSION_STEPS[3].duration}
-              </div>
-              <div className="mt-0.5 font-heading text-sm font-bold text-white">
-                {ADMISSION_STEPS[3].title}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Answers List Cards */}
-        <div className="min-w-0 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-heading text-lg font-bold text-ink">Quick Answers</h3>
-            <span className="text-xs font-medium text-ink-subtle">Tap to expand</span>
-          </div>
-
-          <div className="space-y-2.5">
-            {ADMISSION_FAQS.map((faq) => {
-              const isOpen = openFaqId === faq.id;
-              return (
-                <div
-                  key={faq.id}
-                  className="overflow-hidden rounded-2xl border border-border bg-surface shadow-xs"
+          {showSearch && (
+            <div className="relative animate-page-enter">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search program name or code..."
+                aria-label="Search programs"
+                enterKeyHint="search"
+                className="h-12 w-full rounded-2xl border border-border bg-surface pr-10 pl-10 text-ink placeholder:text-ink-subtle focus:border-secondary"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="pressable absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-subtle"
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                    className="pressable flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Pill Filter Chips */}
+          <div
+            className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:px-0"
+            role="tablist"
+            aria-label="Filter programs by degree level"
+          >
+            {FILTER_LEVELS.map((level) => {
+              const active = selectedLevel === level;
+              const shortLabel =
+                level === 'Undergraduate'
+                  ? 'Undergrad'
+                  : level === 'Postgraduate'
+                    ? 'Postgrad'
+                    : level;
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedLevel(level)}
+                  className={`pressable min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors ${
+                    active
+                      ? 'bg-primary text-white shadow-xs'
+                      : 'border border-border bg-surface text-ink hover-border'
+                  }`}
+                >
+                  {shortLabel}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Utility Row: Filters | Sort by */}
+          <div className="flex items-center justify-between px-0.5 text-xs font-semibold text-ink-muted">
+            <span className="flex items-center gap-1.5">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
+              {filteredPrograms.length} tracks
+            </span>
+            <button
+              type="button"
+              onClick={() => setSortBySeats((s) => !s)}
+              className={`pressable flex items-center gap-1.5 rounded-lg px-2 py-1 ${
+                sortBySeats ? 'bg-secondary-soft text-secondary' : 'text-ink-muted'
+              }`}
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{sortBySeats ? 'Filling fastest' : 'Sort by seats'}</span>
+            </button>
+          </div>
+
+          {/* Rounded Program Cards with Diagonal-Striped Mint Progress Bar */}
+          {filteredPrograms.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-border-strong bg-surface p-10 text-center">
+              <GraduationCap className="mx-auto h-10 w-10 text-ink-subtle" aria-hidden="true" />
+              <h4 className="mt-3 font-heading text-base font-semibold text-ink">
+                No matching programs found
+              </h4>
+              <p className="mt-1 text-sm text-ink-muted">
+                Try clearing your search or switching to “All” tracks.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedLevel('All');
+                  setSearchQuery('');
+                }}
+                className="pressable mt-4 min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-white"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              {filteredPrograms.map((program) => {
+                const filledPercent = Math.round(
+                  ((program.totalSeats - program.seatsLeft) / program.totalSeats) * 100
+                );
+                return (
+                  <article
+                    key={program.id}
+                    onClick={() => openInquiry(program)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') openInquiry(program);
+                    }}
+                    className="pressable hover-lift min-w-0 rounded-3xl border border-border bg-surface p-5 shadow-xs transition-all"
                   >
-                    <span className="font-heading text-sm font-semibold leading-snug text-ink">
-                      {faq.question}
-                    </span>
-                    <ChevronRight
-                      className={`h-4 w-4 shrink-0 text-ink-subtle transition-transform ${
-                        isOpen ? 'rotate-90 text-primary' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-border/70 bg-bg/60 px-4 py-3 text-xs leading-relaxed text-ink-muted sm:text-sm">
-                      {faq.answer}
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold ${getSeatBadgeClass(
+                          program.seatsLeft
+                        )}`}
+                      >
+                        {program.seatsLeft} seats left
+                      </span>
+                      <span className="text-[11px] font-semibold text-ink-subtle">
+                        {filledPercent}% filled
+                      </span>
                     </div>
+
+                    <h4 className="mt-3 font-heading text-[17px] font-bold leading-snug text-ink">
+                      {program.title}
+                    </h4>
+                    <p className="mt-0.5 text-xs font-medium text-ink-subtle">
+                      {program.code} · {program.department}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-ink-muted">
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
+                        Due {program.deadline}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Award className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
+                        {program.annualFee}
+                      </span>
+                    </div>
+
+                    {/* Signature Diagonal-Striped Mint Progress Bar */}
+                    <div className="striped-track mt-4 h-4 w-full overflow-hidden rounded-full border border-ink/25 p-0.5">
+                      <div
+                        className="striped-mint h-full rounded-full transition-all duration-300"
+                        style={{ width: `${Math.max(18, filledPercent)}%` }}
+                      />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Right Column: Admission Steps Timeline (Screen 2 Style) */}
+        <section className="min-w-0 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-heading text-xl font-bold tracking-tight text-ink">
+              Admission Steps
+            </h3>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink-muted">
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {ADMISSION_STEPS.map((step) => {
+              const isHighlighted = step.step === 2;
+              return (
+                <div key={step.step}>
+                  {isHighlighted && (
+                    <div className="mb-1.5 px-1 text-xs font-semibold text-ink-subtle">Next</div>
                   )}
+                  <div
+                    className={`flex gap-4 rounded-3xl p-5 shadow-xs ${
+                      isHighlighted
+                        ? 'bg-mint text-ink'
+                        : 'border border-border bg-surface text-ink'
+                    }`}
+                  >
+                    <div className="flex w-14 shrink-0 flex-col items-center">
+                      <span className="font-heading text-xs font-bold">Step {step.step}</span>
+                      <span
+                        className={`my-1.5 w-px flex-1 border-l border-dashed ${
+                          isHighlighted ? 'border-ink/40' : 'border-border-strong'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span
+                        className={`text-[11px] font-medium ${
+                          isHighlighted ? 'text-ink/80' : 'text-ink-subtle'
+                        }`}
+                      >
+                        {step.duration}
+                      </span>
+                    </div>
+
+                    <div className="min-w-0 flex-1 py-0.5">
+                      <h4 className="font-heading text-base font-bold leading-snug">
+                        {step.title}
+                      </h4>
+                      <p
+                        className={`mt-1 text-xs leading-relaxed sm:text-sm ${
+                          isHighlighted ? 'text-ink/80' : 'text-ink-muted'
+                        }`}
+                      >
+                        {step.description}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}
           </div>
+        </section>
+      </div>
+
+      {/* Quick Answers List (Screen 3 Style with Tinted Circle Icons) */}
+      <section className="space-y-3.5">
+        <h3 className="font-heading text-lg font-bold tracking-tight text-ink">Quick Answers</h3>
+        <div className="grid gap-3 md:grid-cols-2">
+          {ADMISSION_FAQS.map((faq, idx) => {
+            const isOpen = openFaqId === faq.id;
+            const Icon = idx % 2 === 0 ? Award : BookOpen;
+            return (
+              <div
+                key={faq.id}
+                className="overflow-hidden rounded-3xl border border-border bg-surface shadow-xs"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
+                  className="pressable flex min-h-16 w-full items-center gap-3.5 p-4 text-left"
+                >
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                      FAQ_TINTS[idx % FAQ_TINTS.length]
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-heading text-sm font-bold text-ink">
+                      {faq.question}
+                    </div>
+                    <div className="truncate text-xs text-ink-subtle">
+                      {isOpen ? 'Tap to collapse' : 'Tap to read details'}
+                    </div>
+                  </div>
+                  <MoreVertical
+                    className={`h-4 w-4 shrink-0 text-ink-subtle transition-transform ${
+                      isOpen ? 'rotate-90 text-secondary' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {isOpen && (
+                  <p className="border-t border-border/70 bg-bg/60 px-5 py-3.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {faq.answer}
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -634,7 +549,7 @@ export function AdmissionsPage({
 
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-xs font-semibold tracking-wide text-primary uppercase">
+                  <span className="text-xs font-semibold tracking-wide text-secondary uppercase">
                     Demo Application · {activeProgram.code}
                   </span>
                   <h3
@@ -656,7 +571,7 @@ export function AdmissionsPage({
 
               {submittedRef ? (
                 <div className="mt-6 space-y-4 py-4 text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-soft text-success">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mint-soft text-success">
                     <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
                   </div>
                   <div>
@@ -666,7 +581,7 @@ export function AdmissionsPage({
                     <p className="mt-1 text-sm text-ink-muted">
                       This is a demo preview — no data left your device. Your temporary reference ID:
                     </p>
-                    <div className="mt-3 inline-flex rounded-xl border border-border bg-bg px-4 py-2 font-heading text-base font-bold tracking-wide text-primary">
+                    <div className="mt-3 inline-flex rounded-xl border border-border bg-bg px-4 py-2 font-heading text-base font-bold tracking-wide text-secondary">
                       {submittedRef}
                     </div>
                   </div>
@@ -676,21 +591,21 @@ export function AdmissionsPage({
                   <button
                     type="button"
                     onClick={closeInquiry}
-                    className="pressable hover-primary min-h-12 w-full rounded-xl bg-primary text-sm font-bold text-white"
+                    className="pressable hover-primary min-h-12 w-full rounded-full bg-primary text-sm font-bold text-white"
                   >
                     Done
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
-                  <div className="rounded-xl bg-primary-soft px-3.5 py-2.5 text-xs text-primary">
+                  <div className="rounded-2xl bg-secondary-soft px-3.5 py-2.5 text-xs text-ink">
                     <strong>Eligibility:</strong> {activeProgram.eligibility}
                   </div>
 
                   {formError && (
                     <div
                       role="alert"
-                      className="rounded-xl border border-red-200 bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger"
+                      className="rounded-2xl border border-red-200 bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger"
                     >
                       {formError}
                     </div>
@@ -710,7 +625,7 @@ export function AdmissionsPage({
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
                       placeholder="e.g. Riya Sharma"
-                      className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-ink placeholder:text-ink-subtle focus:border-primary"
+                      className="h-12 w-full rounded-2xl border border-border bg-surface px-3.5 text-ink placeholder:text-ink-subtle focus:border-secondary"
                     />
                   </div>
 
@@ -730,7 +645,7 @@ export function AdmissionsPage({
                         value={formEmail}
                         onChange={(e) => setFormEmail(e.target.value)}
                         placeholder="riya@example.com"
-                        className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-ink placeholder:text-ink-subtle focus:border-primary"
+                        className="h-12 w-full rounded-2xl border border-border bg-surface px-3.5 text-ink placeholder:text-ink-subtle focus:border-secondary"
                       />
                     </div>
                     <div>
@@ -748,7 +663,7 @@ export function AdmissionsPage({
                         value={formPhone}
                         onChange={(e) => setFormPhone(e.target.value)}
                         placeholder="+91 98765 43210"
-                        className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-ink placeholder:text-ink-subtle focus:border-primary"
+                        className="h-12 w-full rounded-2xl border border-border bg-surface px-3.5 text-ink placeholder:text-ink-subtle focus:border-secondary"
                       />
                     </div>
                   </div>
@@ -766,13 +681,13 @@ export function AdmissionsPage({
                       value={formScore}
                       onChange={(e) => setFormScore(e.target.value)}
                       placeholder="e.g. 88% in 12th Grade"
-                      className="h-12 w-full rounded-xl border border-border bg-surface px-3.5 text-ink placeholder:text-ink-subtle focus:border-primary"
+                      className="h-12 w-full rounded-2xl border border-border bg-surface px-3.5 text-ink placeholder:text-ink-subtle focus:border-secondary"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="pressable hover-primary min-h-12 w-full rounded-xl bg-primary text-sm font-bold text-white shadow-sm"
+                    className="pressable hover-primary min-h-12 w-full rounded-full bg-primary text-sm font-bold text-white shadow-sm"
                   >
                     Submit Demo Inquiry
                   </button>
