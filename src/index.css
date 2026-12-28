@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+@theme {
+  /* Typography */
+  --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Semantic Palette — Slate Indigo Blue + Deep Navy + Warm Gold + Mint */
+  --color-primary: #3f5c8f;
+  --color-primary-strong: #314973;
+  --color-primary-soft: #eef2f8;
+  --color-primary-deep: #233044;
+  --color-secondary: #3f5c8f;
+  --color-secondary-soft: #e8eef7;
+  --color-accent: #e8b931;
+  --color-accent-soft: #fef9e7;
+  --color-mint: #2ec486;
+
+  /* Cool Soft Neutrals */
+  --color-bg: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef1f6;
+  --color-border: #e5e9f0;
+  --color-border-strong: #cfd6e2;
+  --color-ink: #162032;
+  --color-ink-muted: #4a5568;
+  --color-ink-subtle: #718096;
+
+  /* Status */
+  --color-success: #15803d;
+  --color-success-soft: #ecfdf5;
+  --color-danger: #c83226;
+  --color-danger-soft: #fef2f2;
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+
+  /* Radii */
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+}
+
+:root {
+  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --bottom-nav-height: 68px;
+}
+
+/* Mobile-native baseline */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* Prevent iOS Safari zoom on input focus without disabling pinch zoom */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+/* Instant tap response & no accidental text selection on controls only */
+button,
+a,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button,
+a,
+[role="button"] {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Native press feedback */
+.pressable {
+  transition: transform 120ms var(--ease-out-smooth), background-color 150ms ease,
+    border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.pressable:active {
+  transform: scale(0.975);
+}
+
+/* Gate hover effects strictly to true hover devices to prevent sticky mobile hover */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -14px rgba(35, 48, 68, 0.16);
+  }
+
+  .hover-surface:hover {
+    background-color: var(--color-surface-muted);
+  }
+
+  .hover-primary:hover {
+    background-color: var(--color-primary-strong);
+  }
+
+  .hover-secondary:hover {
+    background-color: var(--color-primary-strong);
+  }
+
+  .hover-border:hover {
+    border-color: var(--color-border-strong);
+  }
+}
+
+/* Safe area helpers */
+.pt-safe {
+  padding-top: var(--safe-top);
+}
+
+.pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+
+.pb-nav-safe {
+  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 1.5rem);
+}
+
+@media (min-width: 1024px) {
+  .pb-nav-safe {
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* Scroll containment for sheets/modals and horizontal chip strips */
+.sheet-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Lightweight entrance animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes backdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-page-enter {
+  animation: fadeSlideUp 220ms var(--ease-out-smooth) backwards;
+}
+
+.animate-sheet-enter {
+  animation: sheetSlideUp 260ms var(--ease-out-smooth) both;
+}
+
+@media (min-width: 640px) {
+  .animate-sheet-enter {
+    animation: modalPop 200ms var(--ease-out-smooth) both;
+  }
+}
+
+.animate-backdrop {
+  animation: backdropFade 180ms ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
