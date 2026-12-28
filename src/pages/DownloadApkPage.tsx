@@ -1,16 +1,15 @@
 import {
   BellRing,
   CheckCircle2,
-  ChevronDown,
   Download,
-  HardDrive,
+  HelpCircle,
   IdCard,
+  QrCode,
   ShieldCheck,
   Smartphone,
   WifiOff,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { BrandLogo } from '../components/BrandLogo';
 import { APK_INSTALL_STEPS, COLLEGE_INFO } from '../data/mockData';
 
 interface DownloadApkPageProps {
@@ -20,25 +19,33 @@ interface DownloadApkPageProps {
 const APP_FEATURES = [
   {
     icon: WifiOff,
+    tint: 'bg-secondary-soft text-secondary',
     title: 'Offline Practice Quizzes',
     desc: 'Download question banks once and practice anytime without mobile data.',
   },
   {
     icon: BellRing,
+    tint: 'bg-mint-soft text-success',
     title: 'Instant Exam Alerts',
     desc: 'Push notifications for hall tickets, timetable changes, and admission dates.',
   },
   {
     icon: IdCard,
+    tint: 'bg-accent-soft text-warning',
     title: 'Digital Campus ID',
     desc: 'Keep your verified student ID card ready for library and campus entry.',
   },
 ];
 
+const STEP_STYLES = [
+  { circle: 'bg-primary text-white', badge: 'bg-accent text-warning' },
+  { circle: 'bg-mint text-ink', badge: 'bg-mint-soft text-success' },
+  { circle: 'bg-secondary text-white', badge: 'bg-secondary-soft text-secondary' },
+];
+
 export function DownloadApkPage({ onNotify }: DownloadApkPageProps) {
   const [downloadState, setDownloadState] = useState<'idle' | 'downloading' | 'done'>('idle');
   const [progress, setProgress] = useState(0);
-  const [openStep, setOpenStep] = useState<number | null>(1);
 
   useEffect(() => {
     if (downloadState !== 'downloading') return;
@@ -63,220 +70,239 @@ export function DownloadApkPage({ onNotify }: DownloadApkPageProps) {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Main Hero Card */}
-      <section className="overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
-        <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.25fr_0.9fr] lg:items-center lg:p-10">
-          <div className="space-y-5">
-            <div className="flex items-center gap-3">
-              <BrandLogo size="lg" showText={false} />
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-0.5 text-[11px] font-semibold text-success">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Verified React Native Build (Preview)
-                </span>
-                <h2 className="mt-1 font-heading text-2xl font-bold leading-tight text-ink sm:text-3xl">
-                  Educational Guidance Mobile App
-                </h2>
+    <div className="space-y-6 lg:space-y-8">
+      {/* Top Split on Desktop: Download Hero Left + App Features & QR Right */}
+      <div className="grid gap-6 xl:grid-cols-[1.08fr_1fr] xl:items-start">
+        {/* Main Download Card (Screen 1 Style) */}
+        <section className="min-w-0 rounded-3xl border border-border bg-surface p-5 shadow-xs sm:p-7">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-mint-soft px-3 py-1 text-xs font-semibold text-success">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Verified React Native Build (Preview)</span>
+          </div>
+
+          <div className="mt-5 flex items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-white p-1.5 shadow-[0_2px_10px_-4px_rgba(24,24,27,0.12)] sm:h-[72px] sm:w-[72px]">
+              <img
+                src="/logo.png"
+                alt="Educational Guidance logo"
+                className="h-full w-full rounded-full object-contain"
+              />
+            </div>
+            <h2 className="font-heading text-xl font-bold leading-tight tracking-tight text-ink sm:text-2xl">
+              Educational Guidance Mobile App
+            </h2>
+          </div>
+
+          <p className="mt-4 text-sm leading-relaxed text-ink-muted">
+            Get admissions updates, practice quizzes, exam timetables, and your digital student ID
+            in one fast, native Android app.
+          </p>
+
+          {/* 3 Metadata Boxes */}
+          <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="min-w-0 rounded-2xl border border-border bg-bg p-3">
+              <div className="truncate text-[11px] font-medium text-ink-subtle">Version</div>
+              <div className="mt-0.5 truncate font-heading text-sm font-bold text-ink sm:text-base">
+                {COLLEGE_INFO.appVersion}
               </div>
             </div>
-
-            <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
-              Get admissions updates, practice quizzes, exam timetables, and your digital student ID
-              in one fast, thumb-friendly Android app built natively with React Native.
-            </p>
-
-            {/* Metadata Pills */}
-            <div className="grid grid-cols-3 gap-2.5 sm:max-w-md sm:gap-3">
-              <div className="rounded-2xl border border-border bg-bg p-3">
-                <div className="text-[11px] font-medium text-ink-subtle">Version</div>
-                <div className="mt-0.5 font-heading text-sm font-bold text-ink">
-                  {COLLEGE_INFO.appVersion}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-border bg-bg p-3">
-                <div className="text-[11px] font-medium text-ink-subtle">File Size</div>
-                <div className="mt-0.5 font-heading text-sm font-bold text-ink">
-                  {COLLEGE_INFO.apkSize}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-border bg-bg p-3">
-                <div className="text-[11px] font-medium text-ink-subtle">Requires</div>
-                <div className="mt-0.5 font-heading text-sm font-bold text-ink">
-                  {COLLEGE_INFO.minAndroid}
-                </div>
+            <div className="min-w-0 rounded-2xl border border-border bg-bg p-3">
+              <div className="truncate text-[11px] font-medium text-ink-subtle">File Size</div>
+              <div className="mt-0.5 truncate font-heading text-sm font-bold text-ink sm:text-base">
+                {COLLEGE_INFO.apkSize}
               </div>
             </div>
-
-            {/* Download CTA + Progress */}
-            <div className="space-y-3 pt-1 sm:max-w-md">
-              <button
-                type="button"
-                onClick={startDemoDownload}
-                disabled={downloadState === 'downloading'}
-                className="pressable hover-primary flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-primary px-6 font-heading text-sm font-bold text-white shadow-sm disabled:opacity-80"
-              >
-                {downloadState === 'done' ? (
-                  <>
-                    <CheckCircle2 className="h-5 w-5 text-emerald-300" aria-hidden="true" />
-                    <span>Downloaded · Tap to Re-download</span>
-                  </>
-                ) : downloadState === 'downloading' ? (
-                  <>
-                    <Download className="h-5 w-5 animate-bounce" aria-hidden="true" />
-                    <span>Downloading APK… {progress}%</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-5 w-5" aria-hidden="true" />
-                    <span>Download Android APK ({COLLEGE_INFO.apkSize})</span>
-                  </>
-                )}
-              </button>
-
-              {downloadState === 'downloading' && (
-                <div className="h-2 w-full overflow-hidden rounded-full bg-surface-muted">
-                  <div
-                    className="h-full rounded-full bg-secondary transition-all duration-150"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center justify-between text-xs text-ink-subtle">
-                <span className="flex items-center gap-1.5">
-                  <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />
-                  Updated {COLLEGE_INFO.lastUpdated}
-                </span>
-                <span>Demo button — no file saved</span>
+            <div className="min-w-0 rounded-2xl border border-border bg-bg p-3">
+              <div className="truncate text-[11px] font-medium text-ink-subtle">Requires</div>
+              <div className="mt-0.5 truncate font-heading text-sm font-bold text-ink sm:text-base">
+                {COLLEGE_INFO.minAndroid}
               </div>
             </div>
           </div>
 
-          {/* Right Column: Compact Phone Mockup + QR Card */}
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-full max-w-[260px] rounded-[2rem] border-4 border-ink bg-bg p-3 shadow-lg">
-              <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-ink/20" />
-              <div className="space-y-3 rounded-[1.25rem] bg-surface p-4 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <BrandLogo size="sm" subtitle="Mobile App" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                </div>
-
-                {/* Stylized QR Code Block */}
-                <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-strong bg-bg p-4">
-                  <svg
-                    width="116"
-                    height="116"
-                    viewBox="0 0 116 116"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    role="img"
-                    aria-label="Placeholder QR code to download the Android app"
-                  >
-                    <rect width="116" height="116" rx="12" fill="#FFFFFF" />
-                    {/* Top-left finder */}
-                    <rect x="10" y="10" width="28" height="28" rx="4" stroke="#1E3A5F" strokeWidth="5" />
-                    <rect x="19" y="19" width="10" height="10" rx="2" fill="#1E3A5F" />
-                    {/* Top-right finder */}
-                    <rect x="78" y="10" width="28" height="28" rx="4" stroke="#1E3A5F" strokeWidth="5" />
-                    <rect x="87" y="19" width="10" height="10" rx="2" fill="#1E3A5F" />
-                    {/* Bottom-left finder */}
-                    <rect x="10" y="78" width="28" height="28" rx="4" stroke="#1E3A5F" strokeWidth="5" />
-                    <rect x="19" y="87" width="10" height="10" rx="2" fill="#1E3A5F" />
-                    {/* Decorative data modules */}
-                    <rect x="48" y="12" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="60" y="12" width="8" height="8" rx="1.5" fill="#2563EB" />
-                    <rect x="48" y="24" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="48" y="48" width="8" height="8" rx="1.5" fill="#2563EB" />
-                    <rect x="60" y="48" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="72" y="48" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="12" y="48" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="24" y="48" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="36" y="60" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="60" y="60" width="8" height="8" rx="1.5" fill="#F59E0B" />
-                    <rect x="84" y="48" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="96" y="60" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="48" y="72" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="72" y="72" width="8" height="8" rx="1.5" fill="#2563EB" />
-                    <rect x="48" y="88" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="64" y="88" width="8" height="8" rx="1.5" fill="#1E3A5F" />
-                    <rect x="80" y="84" width="10" height="10" rx="2" fill="#1E3A5F" />
-                    <rect x="96" y="96" width="10" height="10" rx="2" fill="#2563EB" />
-                  </svg>
-                  <span className="mt-2.5 flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
-                    <Smartphone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                    Scan on Android phone
-                  </span>
-                </div>
-
-                <div className="rounded-xl bg-primary-soft px-3 py-2 text-center text-[11px] font-semibold text-primary">
-                  Direct APK · Demo QR Placeholder
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Feature Highlights */}
-      <section className="grid gap-4 md:grid-cols-3">
-        {APP_FEATURES.map((feat) => {
-          const Icon = feat.icon;
-          return (
-            <article
-              key={feat.title}
-              className="rounded-2xl border border-border bg-surface p-5 shadow-xs"
+          {/* Primary Download Button */}
+          <div className="mt-5 space-y-3">
+            <button
+              type="button"
+              onClick={startDemoDownload}
+              disabled={downloadState === 'downloading'}
+              className="pressable hover-primary flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-primary px-5 font-heading text-sm font-bold text-white shadow-sm disabled:opacity-85"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                <Icon className="h-5 w-5" aria-hidden="true" />
+              {downloadState === 'done' ? (
+                <>
+                  <CheckCircle2 className="h-5 w-5 text-mint" aria-hidden="true" />
+                  <span>Downloaded · Tap to Re-download</span>
+                </>
+              ) : downloadState === 'downloading' ? (
+                <>
+                  <Download className="h-5 w-5 animate-bounce" aria-hidden="true" />
+                  <span>Downloading APK… {progress}%</span>
+                </>
+              ) : (
+                <>
+                  <span>Download Android APK ({COLLEGE_INFO.apkSize})</span>
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                </>
+              )}
+            </button>
+
+            {downloadState === 'downloading' && (
+              <div className="striped-track h-3.5 w-full overflow-hidden rounded-full border border-ink/20 p-0.5">
+                <div
+                  className="striped-mint h-full rounded-full transition-all duration-150"
+                  style={{ width: `${Math.max(8, progress)}%` }}
+                />
               </div>
-              <h3 className="mt-4 font-heading text-base font-bold text-ink">{feat.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{feat.desc}</p>
-            </article>
-          );
-        })}
-      </section>
+            )}
 
-      {/* Install Guide Accordion */}
-      <section className="rounded-2xl border border-border bg-surface p-6">
-        <h3 className="font-heading text-lg font-bold text-ink">How to Install the APK</h3>
-        <p className="mt-1 text-sm text-ink-muted">
-          Because the preview build installs outside the Play Store, follow these 3 quick steps.
-        </p>
+            <p className="text-center text-xs font-medium text-ink-subtle">
+              Updated {COLLEGE_INFO.lastUpdated} · Demo build
+            </p>
+          </div>
+        </section>
 
-        <div className="mt-5 divide-y divide-border">
-          {APK_INSTALL_STEPS.map((item) => {
-            const isOpen = openStep === item.step;
-            return (
-              <div key={item.step} className="py-3 first:pt-0 last:pb-0">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenStep(isOpen ? null : item.step)}
-                  className="pressable flex min-h-12 w-full items-center gap-3 text-left"
+        {/* App Features + QR Banner Card (Screen 2 Style) */}
+        <section className="min-w-0 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-heading text-xl font-bold tracking-tight text-ink">
+              App Features
+            </h3>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-ink-muted">
+              <QrCode className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {APP_FEATURES.map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <article
+                  key={feat.title}
+                  className="hover-lift rounded-3xl border border-border bg-surface p-4 shadow-xs transition-all sm:p-5"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+                  <div className="flex items-center gap-3.5">
+                    <span
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${feat.tint}`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h4 className="font-heading text-base font-bold text-ink">{feat.title}</h4>
+                  </div>
+                  <p className="mt-2.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                    {feat.desc}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Direct APK QR Scan Card */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#dce6fc] via-[#e7ebfe] to-[#d9e4fb] p-4 shadow-xs sm:p-5">
+            <div className="flex items-center gap-4">
+              <div className="shrink-0 rounded-2xl bg-white p-2.5 shadow-xs">
+                <svg
+                  width="76"
+                  height="76"
+                  viewBox="0 0 116 116"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  role="img"
+                  aria-label="Placeholder QR code to download the Android app"
+                >
+                  <rect width="116" height="116" rx="8" fill="#FFFFFF" />
+                  <rect x="8" y="8" width="28" height="28" rx="5" stroke="#18181B" strokeWidth="6" />
+                  <rect x="17" y="17" width="10" height="10" rx="2" fill="#18181B" />
+                  <rect x="80" y="8" width="28" height="28" rx="5" stroke="#18181B" strokeWidth="6" />
+                  <rect x="89" y="17" width="10" height="10" rx="2" fill="#18181B" />
+                  <rect x="8" y="80" width="28" height="28" rx="5" stroke="#18181B" strokeWidth="6" />
+                  <rect x="17" y="89" width="10" height="10" rx="2" fill="#18181B" />
+                  <rect x="48" y="12" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="61" y="12" width="9" height="9" rx="2" fill="#8C7CF7" />
+                  <rect x="48" y="26" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="48" y="48" width="9" height="9" rx="2" fill="#8C7CF7" />
+                  <rect x="61" y="48" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="74" y="48" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="12" y="48" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="26" y="48" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="35" y="61" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="61" y="61" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="88" y="48" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="97" y="61" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="48" y="74" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="74" y="74" width="9" height="9" rx="2" fill="#8C7CF7" />
+                  <rect x="48" y="90" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="65" y="90" width="9" height="9" rx="2" fill="#18181B" />
+                  <rect x="82" y="84" width="11" height="11" rx="2" fill="#18181B" />
+                  <rect x="97" y="97" width="10" height="10" rx="2" fill="#8C7CF7" />
+                </svg>
+              </div>
+
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted">
+                  <Smartphone className="h-3.5 w-3.5 text-secondary" aria-hidden="true" />
+                  Scan on Android phone
+                </span>
+                <h4 className="mt-1 font-heading text-base font-bold leading-snug text-ink sm:text-lg">
+                  Direct APK · Scan to Install
+                </h4>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* Install Guide Vertical Timeline Card (Screen 3 Style) */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-heading text-xl font-bold tracking-tight text-ink">Install Guide</h3>
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-ink-muted">
+            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="rounded-3xl border border-border bg-surface p-5 shadow-xs sm:p-7">
+          <h4 className="font-heading text-lg font-bold text-ink">How to Install the APK</h4>
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-sm">
+            Because the preview build installs outside the Play Store, follow these 3 quick steps.
+          </p>
+
+          <ol className="mt-6 space-y-6">
+            {APK_INSTALL_STEPS.map((item, idx) => {
+              const style = STEP_STYLES[idx % STEP_STYLES.length];
+              const isLast = idx === APK_INSTALL_STEPS.length - 1;
+              return (
+                <li key={item.step} className="relative flex gap-4">
+                  {/* Connecting vertical line */}
+                  {!isLast && (
+                    <span
+                      className="absolute top-10 -bottom-6 left-[17px] w-px bg-border"
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  <span
+                    className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-heading text-sm font-bold shadow-xs ${style.circle}`}
+                  >
                     {item.step}
                   </span>
-                  <span className="flex-1 font-heading text-sm font-semibold text-ink">
-                    {item.title}
-                  </span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-ink-subtle transition-transform ${
-                      isOpen ? 'rotate-180 text-primary' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {isOpen && (
-                  <p className="mt-1.5 pb-1 pl-11 text-sm leading-relaxed text-ink-muted">
-                    {item.detail}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+
+                  <div className="min-w-0 flex-1 pt-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h5 className="font-heading text-base font-bold text-ink">{item.title}</h5>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
+                      >
+                        Step {item.step}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                      {item.detail}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </section>
     </div>

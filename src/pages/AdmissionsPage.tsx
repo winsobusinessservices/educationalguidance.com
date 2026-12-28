@@ -9,30 +9,35 @@ import {
   Search,
   SlidersHorizontal,
   X,
-} from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ADMISSION_FAQS,
   ADMISSION_STEPS,
   CAMPUS_STATS,
   COLLEGE_INFO,
   PROGRAMS,
-} from '../data/mockData';
-import type { ApplicationRecord, Program, ProgramLevel } from '../types';
+} from "../data/mockData";
+import type { ApplicationRecord, Program, ProgramLevel } from "../types";
 
-const FILTER_LEVELS: ProgramLevel[] = ['All', 'Undergraduate', 'Postgraduate', 'Diploma'];
+const FILTER_LEVELS: ProgramLevel[] = [
+  "All",
+  "Undergraduate",
+  "Postgraduate",
+  "Diploma",
+];
 
 const FAQ_TINTS = [
-  'bg-mint-soft text-success',
-  'bg-secondary-soft text-secondary',
-  'bg-accent-soft text-warning',
-  'bg-surface-muted text-ink-muted',
+  "bg-mint-soft text-success",
+  "bg-secondary-soft text-secondary",
+  "bg-accent-soft text-warning",
+  "bg-surface-muted text-ink-muted",
 ];
 
 interface AdmissionsPageProps {
   onApplicationSubmit: (record: ApplicationRecord) => void;
-  onNotify: (text: string, tone?: 'success' | 'info') => void;
+  onNotify: (text: string, tone?: "success" | "info") => void;
   activeProgram: Program | null;
   onSelectProgram: (program: Program | null) => void;
 }
@@ -43,24 +48,25 @@ export function AdmissionsPage({
   activeProgram,
   onSelectProgram,
 }: AdmissionsPageProps) {
-  const [selectedLevel, setSelectedLevel] = useState<ProgramLevel>('All');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedLevel, setSelectedLevel] = useState<ProgramLevel>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [sortBySeats, setSortBySeats] = useState(false);
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
   // Inquiry form state
-  const [formName, setFormName] = useState('');
-  const [formEmail, setFormEmail] = useState('');
-  const [formPhone, setFormPhone] = useState('');
-  const [formScore, setFormScore] = useState('');
-  const [formError, setFormError] = useState('');
+  const [formName, setFormName] = useState("");
+  const [formEmail, setFormEmail] = useState("");
+  const [formPhone, setFormPhone] = useState("");
+  const [formScore, setFormScore] = useState("");
+  const [formError, setFormError] = useState("");
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
 
   const filteredPrograms = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = PROGRAMS.filter((prog) => {
-      const matchesLevel = selectedLevel === 'All' || prog.level === selectedLevel;
+      const matchesLevel =
+        selectedLevel === "All" || prog.level === selectedLevel;
       const matchesQuery =
         !q ||
         prog.title.toLowerCase().includes(q) ||
@@ -78,12 +84,12 @@ export function AdmissionsPage({
   const openInquiry = (program: Program) => {
     onSelectProgram(program);
     setSubmittedRef(null);
-    setFormError('');
+    setFormError("");
   };
 
   const closeInquiry = () => {
     onSelectProgram(null);
-    setFormError('');
+    setFormError("");
     setSubmittedRef(null);
   };
 
@@ -91,20 +97,20 @@ export function AdmissionsPage({
   useEffect(() => {
     if (!activeProgram) return;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         onSelectProgram(null);
-        setFormError('');
+        setFormError("");
         setSubmittedRef(null);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [activeProgram, onSelectProgram]);
 
@@ -113,47 +119,48 @@ export function AdmissionsPage({
     if (!activeProgram) return;
 
     if (!formName.trim() || !formEmail.trim() || !formPhone.trim()) {
-      setFormError('Please fill in your full name, email address, and phone number.');
+      setFormError(
+        "Please fill in your full name, email address, and phone number.",
+      );
       return;
     }
-    if (!formEmail.includes('@')) {
-      setFormError('Please enter a valid email address.');
+    if (!formEmail.includes("@")) {
+      setFormError("Please enter a valid email address.");
       return;
     }
 
     const refId = `APP-2026-${Math.floor(5000 + Math.random() * 4900)}`;
-    setFormError('');
+    setFormError("");
     setSubmittedRef(refId);
 
     onApplicationSubmit({
       id: refId,
       programTitle: activeProgram.title,
-      submittedOn: 'Just now (Demo)',
-      status: 'Submitted',
+      submittedOn: "Just now (Demo)",
+      status: "Submitted",
     });
     onNotify(`Demo application ${refId} created.`);
 
-    setFormName('');
-    setFormEmail('');
-    setFormPhone('');
-    setFormScore('');
+    setFormName("");
+    setFormEmail("");
+    setFormPhone("");
+    setFormScore("");
   };
 
   const getSeatBadgeClass = (seats: number) => {
-    if (seats <= 10) return 'bg-secondary-soft text-secondary';
-    if (seats <= 16) return 'bg-accent text-warning';
-    return 'bg-secondary-soft text-secondary';
+    if (seats <= 10) return "bg-secondary-soft text-secondary";
+    if (seats <= 16) return "bg-accent text-warning";
+    return "bg-secondary-soft text-secondary";
   };
 
   return (
     <div className="space-y-6 lg:space-y-8">
-      {/* Curved Violet Top Header + Identity Card (Screen 3 Style) */}
-      <section className="-mx-4 bg-gradient-to-b from-secondary from-55% to-transparent px-4 pt-2 pb-1 sm:mx-0 sm:overflow-hidden sm:rounded-[2rem] sm:from-secondary sm:via-secondary/90 sm:to-bg sm:p-0">
-        <div className="sm:bg-secondary sm:px-8 sm:pt-7 sm:pb-16" aria-hidden="true" />
-        <div className="relative rounded-[1.75rem] border border-border bg-surface p-5 shadow-sm sm:mx-8 sm:-mt-10 sm:mb-4 sm:p-6">
+      {/* Seamless Blended Top Banner + Full-Bleed Curved White Sheet */}
+      <section className="-mx-4 -mt-px bg-secondary pt-3 sm:mx-0 sm:mt-0 sm:overflow-hidden sm:rounded-[2rem] sm:pt-8">
+        <div className="rounded-t-[2rem] bg-surface px-5 pt-6 pb-6 sm:rounded-t-[2.25rem] sm:px-7 sm:pt-7 sm:pb-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-border bg-white p-1 shadow-xs sm:h-[72px] sm:w-[72px]">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-white p-1.5 shadow-[0_2px_10px_-4px_rgba(24,24,27,0.12)] sm:h-[72px] sm:w-[72px]">
                 <img
                   src="/logo.png"
                   alt="Educational Guidance logo"
@@ -165,7 +172,7 @@ export function AdmissionsPage({
                   {COLLEGE_INFO.name}
                 </h2>
                 <p className="mt-0.5 text-xs font-medium text-ink-subtle sm:text-sm">
-                  2026–27 Intake · {COLLEGE_INFO.tagline}
+                  2026–27 Intake · Demo
                 </p>
               </div>
             </div>
@@ -174,13 +181,13 @@ export function AdmissionsPage({
               <button
                 type="button"
                 onClick={() => openInquiry(PROGRAMS[0])}
-                className="pressable hover-primary min-h-11 rounded-full bg-surface-muted px-6 font-heading text-sm font-semibold text-ink transition-colors sm:bg-primary sm:text-white"
+                className="pressable hover-surface min-h-12 rounded-full bg-[#f2f2f7] px-6 font-heading text-sm font-semibold text-ink transition-colors"
               >
                 Quick Apply
               </button>
               <a
                 href="#programs-section"
-                className="pressable hover-surface flex min-h-11 items-center justify-center rounded-full bg-surface-muted px-6 font-heading text-sm font-semibold text-ink"
+                className="pressable hover-surface flex min-h-12 items-center justify-center rounded-full bg-[#f2f2f7] px-6 font-heading text-sm font-semibold text-ink transition-colors"
               >
                 Browse Tracks
               </a>
@@ -188,64 +195,36 @@ export function AdmissionsPage({
           </div>
 
           {/* About Snippet */}
-          <div className="mt-5 border-t border-border/70 pt-4">
+          <div className="mt-6 space-y-1">
             <h3 className="font-heading text-sm font-bold text-ink">About</h3>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
-              Explore industry-aligned undergraduate, postgraduate, and diploma programs. Apply in
-              under 3 minutes — no paperwork required for this demo.
+            <h4 className="font-heading text-sm font-semibold text-ink">Start Your Degree</h4>
+            <p className="max-w-2xl text-xs leading-relaxed text-ink-muted sm:text-sm">
+              Explore industry-aligned UG, PG, and diploma programs. Apply in under 3 minutes — no
+              paperwork required for this demo.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 4-Column Stat Pills (Screen 2 Style — 2nd card highlighted in Violet) */}
-      <section className="grid grid-cols-4 gap-2.5 sm:gap-4">
-        {CAMPUS_STATS.map((stat, idx) => {
-          const isHighlight = idx === 1;
-          return (
-            <div
-              key={stat.label}
-              className={`min-w-0 rounded-2xl px-2 py-3.5 text-center shadow-xs sm:px-4 sm:py-4 ${
-                isHighlight
-                  ? 'bg-secondary text-white'
-                  : 'border border-border bg-surface text-ink'
-              }`}
-            >
-              <div
-                className={`truncate text-[10px] font-medium sm:text-xs ${
-                  isHighlight ? 'text-violet-100' : 'text-ink-subtle'
-                }`}
-              >
-                {stat.label === 'Programs'
-                  ? 'Tracks'
-                  : stat.label === 'Scholarships'
-                    ? 'Aid Pool'
-                    : stat.label === 'Placement'
-                      ? 'Placed'
-                      : stat.label}
-              </div>
-              <div className="mt-1 truncate font-heading text-base font-bold tracking-tight sm:text-xl">
-                {stat.value}
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
       {/* Programs Explorer + Admission Steps side-by-side on Desktop */}
       <div className="grid gap-7 xl:grid-cols-[1.25fr_0.95fr] xl:items-start">
         {/* Programs Column (Screen 1 Style) */}
-        <section id="programs-section" className="min-w-0 scroll-mt-24 space-y-4">
+        <section
+          id="programs-section"
+          className="min-w-0 scroll-mt-24 space-y-4"
+        >
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-heading text-xl font-bold tracking-tight text-ink">Programs</h3>
+            <h3 className="font-heading text-xl font-bold tracking-tight text-ink">
+              Programs
+            </h3>
             <button
               type="button"
               onClick={() => setShowSearch((v) => !v)}
               aria-label="Toggle program search"
               className={`pressable flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
                 showSearch || searchQuery
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-border bg-surface text-ink'
+                  ? "border-primary bg-primary text-white"
+                  : "border-border bg-surface text-ink"
               }`}
             >
               <Search className="h-4 w-4" aria-hidden="true" />
@@ -271,7 +250,7 @@ export function AdmissionsPage({
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery('')}
+                  onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
                   className="pressable absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-subtle"
                 >
@@ -290,10 +269,10 @@ export function AdmissionsPage({
             {FILTER_LEVELS.map((level) => {
               const active = selectedLevel === level;
               const shortLabel =
-                level === 'Undergraduate'
-                  ? 'Undergrad'
-                  : level === 'Postgraduate'
-                    ? 'Postgrad'
+                level === "Undergraduate"
+                  ? "Undergrad"
+                  : level === "Postgraduate"
+                    ? "Postgrad"
                     : level;
               return (
                 <button
@@ -304,8 +283,8 @@ export function AdmissionsPage({
                   onClick={() => setSelectedLevel(level)}
                   className={`pressable min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors ${
                     active
-                      ? 'bg-primary text-white shadow-xs'
-                      : 'border border-border bg-surface text-ink hover-border'
+                      ? "bg-primary text-white shadow-xs"
+                      : "border border-border bg-surface text-ink hover-border"
                   }`}
                 >
                   {shortLabel}
@@ -317,25 +296,33 @@ export function AdmissionsPage({
           {/* Utility Row: Filters | Sort by */}
           <div className="flex items-center justify-between px-0.5 text-xs font-semibold text-ink-muted">
             <span className="flex items-center gap-1.5">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
+              <SlidersHorizontal
+                className="h-3.5 w-3.5 text-ink-subtle"
+                aria-hidden="true"
+              />
               {filteredPrograms.length} tracks
             </span>
             <button
               type="button"
               onClick={() => setSortBySeats((s) => !s)}
               className={`pressable flex items-center gap-1.5 rounded-lg px-2 py-1 ${
-                sortBySeats ? 'bg-secondary-soft text-secondary' : 'text-ink-muted'
+                sortBySeats
+                  ? "bg-secondary-soft text-secondary"
+                  : "text-ink-muted"
               }`}
             >
               <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{sortBySeats ? 'Filling fastest' : 'Sort by seats'}</span>
+              <span>{sortBySeats ? "Filling fastest" : "Sort by seats"}</span>
             </button>
           </div>
 
           {/* Rounded Program Cards with Diagonal-Striped Mint Progress Bar */}
           {filteredPrograms.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-border-strong bg-surface p-10 text-center">
-              <GraduationCap className="mx-auto h-10 w-10 text-ink-subtle" aria-hidden="true" />
+              <GraduationCap
+                className="mx-auto h-10 w-10 text-ink-subtle"
+                aria-hidden="true"
+              />
               <h4 className="mt-3 font-heading text-base font-semibold text-ink">
                 No matching programs found
               </h4>
@@ -345,8 +332,8 @@ export function AdmissionsPage({
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedLevel('All');
-                  setSearchQuery('');
+                  setSelectedLevel("All");
+                  setSearchQuery("");
                 }}
                 className="pressable mt-4 min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-white"
               >
@@ -357,7 +344,9 @@ export function AdmissionsPage({
             <div className="space-y-3.5">
               {filteredPrograms.map((program) => {
                 const filledPercent = Math.round(
-                  ((program.totalSeats - program.seatsLeft) / program.totalSeats) * 100
+                  ((program.totalSeats - program.seatsLeft) /
+                    program.totalSeats) *
+                    100,
                 );
                 return (
                   <article
@@ -366,14 +355,15 @@ export function AdmissionsPage({
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') openInquiry(program);
+                      if (e.key === "Enter" || e.key === " ")
+                        openInquiry(program);
                     }}
                     className="pressable hover-lift min-w-0 rounded-3xl border border-border bg-surface p-5 shadow-xs transition-all"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span
                         className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold ${getSeatBadgeClass(
-                          program.seatsLeft
+                          program.seatsLeft,
                         )}`}
                       >
                         {program.seatsLeft} seats left
@@ -392,11 +382,17 @@ export function AdmissionsPage({
 
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-ink-muted">
                       <span className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
+                        <Calendar
+                          className="h-3.5 w-3.5 text-ink-subtle"
+                          aria-hidden="true"
+                        />
                         Due {program.deadline}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <Award className="h-3.5 w-3.5 text-ink-subtle" aria-hidden="true" />
+                        <Award
+                          className="h-3.5 w-3.5 text-ink-subtle"
+                          aria-hidden="true"
+                        />
                         {program.annualFee}
                       </span>
                     </div>
@@ -426,32 +422,72 @@ export function AdmissionsPage({
             </span>
           </div>
 
+          {/* 4-Column Stat Pills (Screen 2 Style — 2nd card highlighted in Violet) */}
+          <section className="grid grid-cols-4 gap-2.5 sm:gap-4">
+            {CAMPUS_STATS.map((stat, idx) => {
+              const isHighlight = idx === 1;
+              return (
+                <div
+                  key={stat.label}
+                  className={`min-w-0 rounded-2xl px-2 py-3.5 text-center shadow-xs sm:px-4 sm:py-4 ${
+                    isHighlight
+                      ? "bg-secondary text-white"
+                      : "border border-border bg-surface text-ink"
+                  }`}
+                >
+                  <div
+                    className={`truncate text-[10px] font-medium sm:text-xs ${
+                      isHighlight ? "text-violet-100" : "text-ink-subtle"
+                    }`}
+                  >
+                    {stat.label === "Programs"
+                      ? "Tracks"
+                      : stat.label === "Scholarships"
+                        ? "Aid Pool"
+                        : stat.label === "Placement"
+                          ? "Placed"
+                          : stat.label}
+                  </div>
+                  <div className="mt-1 truncate font-heading text-base font-bold tracking-tight sm:text-xl">
+                    {stat.value}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+
           <div className="space-y-3">
             {ADMISSION_STEPS.map((step) => {
               const isHighlighted = step.step === 2;
               return (
                 <div key={step.step}>
                   {isHighlighted && (
-                    <div className="mb-1.5 px-1 text-xs font-semibold text-ink-subtle">Next</div>
+                    <div className="mb-1.5 px-1 text-xs font-semibold text-ink-subtle">
+                      Next
+                    </div>
                   )}
                   <div
                     className={`flex gap-4 rounded-3xl p-5 shadow-xs ${
                       isHighlighted
-                        ? 'bg-mint text-ink'
-                        : 'border border-border bg-surface text-ink'
+                        ? "bg-mint text-ink"
+                        : "border border-border bg-surface text-ink"
                     }`}
                   >
                     <div className="flex w-14 shrink-0 flex-col items-center">
-                      <span className="font-heading text-xs font-bold">Step {step.step}</span>
+                      <span className="font-heading text-xs font-bold">
+                        Step {step.step}
+                      </span>
                       <span
                         className={`my-1.5 w-px flex-1 border-l border-dashed ${
-                          isHighlighted ? 'border-ink/40' : 'border-border-strong'
+                          isHighlighted
+                            ? "border-ink/40"
+                            : "border-border-strong"
                         }`}
                         aria-hidden="true"
                       />
                       <span
                         className={`text-[11px] font-medium ${
-                          isHighlighted ? 'text-ink/80' : 'text-ink-subtle'
+                          isHighlighted ? "text-ink/80" : "text-ink-subtle"
                         }`}
                       >
                         {step.duration}
@@ -464,7 +500,7 @@ export function AdmissionsPage({
                       </h4>
                       <p
                         className={`mt-1 text-xs leading-relaxed sm:text-sm ${
-                          isHighlighted ? 'text-ink/80' : 'text-ink-muted'
+                          isHighlighted ? "text-ink/80" : "text-ink-muted"
                         }`}
                       >
                         {step.description}
@@ -480,7 +516,9 @@ export function AdmissionsPage({
 
       {/* Quick Answers List (Screen 3 Style with Tinted Circle Icons) */}
       <section className="space-y-3.5">
-        <h3 className="font-heading text-lg font-bold tracking-tight text-ink">Quick Answers</h3>
+        <h3 className="font-heading text-lg font-bold tracking-tight text-ink">
+          Quick Answers
+        </h3>
         <div className="grid gap-3 md:grid-cols-2">
           {ADMISSION_FAQS.map((faq, idx) => {
             const isOpen = openFaqId === faq.id;
@@ -508,12 +546,12 @@ export function AdmissionsPage({
                       {faq.question}
                     </div>
                     <div className="truncate text-xs text-ink-subtle">
-                      {isOpen ? 'Tap to collapse' : 'Tap to read details'}
+                      {isOpen ? "Tap to collapse" : "Tap to read details"}
                     </div>
                   </div>
                   <MoreVertical
                     className={`h-4 w-4 shrink-0 text-ink-subtle transition-transform ${
-                      isOpen ? 'rotate-90 text-secondary' : ''
+                      isOpen ? "rotate-90 text-secondary" : ""
                     }`}
                     aria-hidden="true"
                   />
@@ -579,14 +617,16 @@ export function AdmissionsPage({
                       Application Submitted!
                     </h4>
                     <p className="mt-1 text-sm text-ink-muted">
-                      This is a demo preview — no data left your device. Your temporary reference ID:
+                      This is a demo preview — no data left your device. Your
+                      temporary reference ID:
                     </p>
                     <div className="mt-3 inline-flex rounded-xl border border-border bg-bg px-4 py-2 font-heading text-base font-bold tracking-wide text-secondary">
                       {submittedRef}
                     </div>
                   </div>
                   <p className="text-xs text-ink-subtle">
-                    You can view this record under the Profile tab during this session.
+                    You can view this record under the Profile tab during this
+                    session.
                   </p>
                   <button
                     type="button"
@@ -597,7 +637,11 @@ export function AdmissionsPage({
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
+                <form
+                  onSubmit={handleSubmit}
+                  className="mt-5 space-y-4"
+                  noValidate
+                >
                   <div className="rounded-2xl bg-secondary-soft px-3.5 py-2.5 text-xs text-ink">
                     <strong>Eligibility:</strong> {activeProgram.eligibility}
                   </div>
@@ -698,7 +742,7 @@ export function AdmissionsPage({
               )}
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </div>
   );

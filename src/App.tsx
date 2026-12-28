@@ -18,9 +18,8 @@ export function App() {
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const notify = useCallback((text: string, tone: "success" | "info" = "success") => {
-      setToast({ id: Date.now(), text, tone });
-    },[]
-  );
+    setToast({ id: Date.now(), text, tone });
+  },[]);
 
   const handleQuickApply = () => {
     navigate("/admissions");
